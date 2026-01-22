@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FITX - Antrenman Programı</title>
+    
+    <!-- PDF Export Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 450px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            padding: 35px 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            padding-right: 45px;
+            border-bottom: 2px solid rgba(218, 165, 32, 0.3);
+            position: relative;
+        }
+        
+        /* Dil Seçici */
+        .lang-selector {
+            position: absolute;
+            top: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+        
+        .lang-btn {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(218, 165, 32, 0.3);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 9px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            min-width: 32px;
+            text-align: center;
+        }
+        
+        .lang-btn:hover {
+            border-color: #FFD700;
+            color: #FFD700;
+            transform: translateY(-2px);
+        }
+        
+        .lang-btn.active {
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+            color: #000;
+            border-color: #FFD700;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        /* Instagram Butonu - Ana Buton Stili */
+        .instagram-button {
+            background: linear-gradient(135deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+            border: 3px solid rgba(188, 24, 136, 0.4);
+            border-radius: 18px;
+            padding: 28px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 40px rgba(188, 24, 136, 0.25);
+            text-decoration: none;
+            margin-top: 20px;
+        }
+        
+        .instagram-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 60px rgba(188, 24, 136, 0.4);
+            border-color: #bc1888;
+        }
+        
+        .instagram-button .button-icon {
+            font-size: 32px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+        
+        .instagram-button .button-content {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .instagram-button .button-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        
+        .instagram-button .button-desc {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+        
+        .instagram-button .button-arrow {
+            font-size: 24px;
+            color: white;
+            transition: transform 0.3s ease;
+        }
+        
+        .instagram-button:hover .button-arrow {
+            transform: translateX(5px);
+        }
+        
+        .logo-section h1 {
+            font-size: 58px;
+            font-weight: 950;
+            margin-bottom: 12px;
+            letter-spacing: 3px;
+        }
+        
+        .fit {
+            color: #FFFFFF;
+            text-shadow: 0 2px 10px rgba(255, 255, 255, 0.2);
+            -webkit-text-stroke: 0.8px rgba(255, 255, 255, 0.3);
+        }
+        
+        .x {
+            color: #FF8C00;
+            font-weight: 1000;
+            text-shadow: 
+                0 0 2.5px rgba(255, 140, 0, 0.6),
+                0 0 1px rgba(255, 140, 0, 0.7),
+                0 0 4px rgba(255, 140, 0, 0.3),
+                0 2px 8px rgba(255, 140, 0, 0.2);
+            -webkit-text-stroke: 1.5px rgba(255, 140, 0, 0.4);
+        }
+        
+        .logo-section p {
+            color: #DAA520;
+            font-size: 18px;
+            letter-spacing: 1px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        .entry-ticket {
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.9);
+            font-style: italic;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        
+        /* Ana Menü Butonu */
+        .main-button {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.4);
+            border-radius: 20px;
+            padding: 30px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .main-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.05), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .main-button:hover::before {
+            left: 100%;
+        }
+        
+        .main-button:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .button-icon {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        
+        .button-content {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .button-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        
+        .button-desc {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.4;
+        }
+        
+        .button-arrow {
+            font-size: 24px;
+            color: #FFD700;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        
+        .main-button:hover .button-arrow {
+            transform: translateX(5px);
+        }
+        
+        /* Form Sayfası */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(218, 165, 32, 0.4);
+            color: #FFD700;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .back-btn:hover {
+            background: rgba(218, 165, 32, 0.2);
+            border-color: #FFD700;
+            transform: translateX(-3px);
+        }
+        
+        .form-container {
+            margin-top: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            color: #FFD700;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+        }
+        
+        .required {
+            color: #ef4444;
+            margin-left: 3px;
+        }
+        
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(218, 165, 32, 0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #FFD700;
+            background: rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23FFD700' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+        }
+        
+        .form-select option {
+            background: #1a1a1a;
+            color: #fff;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 18px;
+            color: #000;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Başarı Mesajı */
+        .success-message {
+            display: none;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.1) 100%);
+            border: 2px solid rgba(16, 185, 129, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .success-message.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .success-title {
+            color: #4ade80;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .success-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* Program Sonuç Sayfası */
+        .program-result {
+            display: none;
+        }
+        
+        .program-result.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .program-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 100%);
+            border-radius: 15px;
+            border: 2px solid rgba(218, 165, 32, 0.3);
+        }
+        
+        .program-header h2 {
+            color: #FFD700;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .program-subtitle {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            font-style: italic;
+        }
+        
+        .program-content {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(218, 165, 32, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+        
+        .loading-animation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 215, 0, 0.2);
+            border-top: 4px solid #FFD700;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-animation p {
+            color: #FFD700;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .program-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(218, 165, 32, 0.2);
+        }
+        
+        .program-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .program-section h3 {
+            color: #FFD700;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .program-section h3::before {
+            content: '💪';
+            font-size: 20px;
+        }
+        
+        .exercise-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .exercise-item {
+            background: rgba(255, 215, 0, 0.05);
+            border-left: 3px solid #FFD700;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .exercise-item:hover {
+            background: rgba(255, 215, 0, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .exercise-content {
+            flex: 1;
+        }
+        
+        .exercise-name {
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .exercise-details {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        
+        .video-btn {
+            background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 0, 0, 0.3);
+        }
+        
+        .video-btn:hover {
+            background: linear-gradient(135deg, #CC0000 0%, #990000 100%);
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.3);
+        }
+        
+        .program-note {
+            background: linear-gradient(135deg, rgba(255, 140, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 100%);
+            border: 2px solid rgba(255, 140, 0, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .program-note strong {
+            color: #FF8C00;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .program-note p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 0;
+        }
+        
+        .action-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #FFD700 0%, #FF8C00 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 16px;
+            color: #000;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(255, 215, 0, 0.4);
+        }
+        
+        .action-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFD700;
+            border: 2px solid rgba(218, 165, 32, 0.4);
+            box-shadow: none;
+        }
+        
+        .action-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #FFD700;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 18px;
+            }
+            
+            .logo-section h1 {
+                font-size: 48px;
+            }
+            
+            .logo-section p {
+                font-size: 16px;
+            }
+            
+            .entry-ticket {
+                font-size: 8px;
+            }
+            
+            .main-button {
+                padding: 25px 20px;
+            }
+            
+            .button-title {
+                font-size: 14px;
+            }
+            
+            .button-desc {
+                font-size: 12px;
+            }
+            
+            .lang-btn {
+                padding: 3px 6px;
+                font-size: 8px;
+                min-width: 28px;
+            }
+            
+            .instagram-button {
+                padding: 22px 18px;
+            }
+            
+            .instagram-button .button-icon {
+                font-size: 28px;
+            }
+            
+            .instagram-button .button-title {
+                font-size: 14px;
+            }
+            
+            .instagram-button .button-desc {
+                font-size: 11px;
+            }
+            
+            .exercise-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .video-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+        
+        @media (max-width: 380px) {
+            .logo-section h1 {
+                font-size: 42px;
+            }
+            
+            .main-button {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ========== ANA MENÜ SAYFASI ========== -->
+        <div id="homePage" class="page active">
+            <div class="logo-section">
+                <!-- Dil Seçici -->
+                <div class="lang-selector">
+                    <button class="lang-btn active" onclick="changeLang('tr')" data-lang="tr">TR</button>
+                    <button class="lang-btn" onclick="changeLang('en')" data-lang="en">EN</button>
+                    <button class="lang-btn" onclick="changeLang('ar')" data-lang="ar">AR</button>
+                </div>
+                
+                <h1><span class="fit">FIT</span><span class="x">X</span></h1>
+                <p id="subtitle">Hoş Geldiniz</p>
+                <p class="entry-ticket" id="entryTicket">SEÇKİN BİR TOPLULUĞUN GİRİŞ BİLETİ...</p>
+            </div>
+
+            <!-- Ana Buton -->
+            <div class="main-button" onclick="openWorkoutForm()">
+                <div class="button-icon">💪</div>
+                <div class="button-content">
+                    <div class="button-title" id="mainButtonTitle">Antrenman Programı Yap</div>
+                    <div class="button-desc" id="mainButtonDesc">Kişisel antrenman programınızı oluşturun</div>
+                </div>
+                <div class="button-arrow">→</div>
+            </div>
+            
+            <!-- Instagram Butonu -->
+            <a href="https://www.instagram.com/fitx.plus?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" 
+               target="_blank" 
+               class="instagram-button">
+                <div class="button-icon">📸</div>
+                <div class="button-content">
+                    <div class="button-title">Instagram</div>
+                    <div class="button-desc">Bizi Instagram'da takip edin</div>
+                </div>
+                <div class="button-arrow">→</div>
+            </a>
+        </div>
+
+        <!-- ========== ANTRENMAN FORMU SAYFASI ========== -->
+        <div id="workoutPage" class="page">
+            <button class="back-btn" onclick="goBack()" id="backBtn">← Geri</button>
+            
+            <div class="logo-section">
+                <!-- Dil Seçici -->
+                <div class="lang-selector">
+                    <button class="lang-btn active" onclick="changeLang('tr')" data-lang="tr">TR</button>
+                    <button class="lang-btn" onclick="changeLang('en')" data-lang="en">EN</button>
+                    <button class="lang-btn" onclick="changeLang('ar')" data-lang="ar">AR</button>
+                </div>
+                
+                <h1><span class="fit">FIT</span><span class="x">X</span></h1>
+                <p id="formTitle">Antrenman Programı Formu</p>
+            </div>
+
+            <form id="workoutForm" class="form-container">
+                <div class="form-group">
+                    <label class="form-label" id="labelName">Adınız Soyadınız <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="name" minlength="2" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" id="labelGoal">Hedefiniz <span class="required">*</span></label>
+                    <select class="form-select" id="goal" required>
+                        <option value="" selected disabled>Seçiniz...</option>
+                        <option value="weight_loss" id="goalWeightLoss">Kilo Vermek</option>
+                        <option value="muscle_gain" id="goalMuscleGain">Kas Yapmak</option>
+                        <option value="endurance" id="goalEndurance">Dayanıklılık Artırmak</option>
+                        <option value="flexibility" id="goalFlexibility">Esneklik Kazanmak</option>
+                        <option value="general" id="goalGeneral">Genel Fitness</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" id="labelExperience">Deneyim Seviyeniz <span class="required">*</span></label>
+                    <select class="form-select" id="experience" required>
+                        <option value="" selected disabled>Seçiniz...</option>
+                        <option value="beginner" id="expBeginner">Başlangıç</option>
+                        <option value="intermediate" id="expIntermediate">Orta</option>
+                        <option value="advanced" id="expAdvanced">İleri</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" id="labelMuscleGroup">Çalışmak İstediğiniz Kas Grubu <span class="required">*</span></label>
+                    <select class="form-select" id="muscleGroup" required>
+                        <option value="" selected disabled>Seçiniz...</option>
+                        <option value="chest" id="muscleChest">Göğüs (Chest)</option>
+                        <option value="back" id="muscleBack">Sırt (Back)</option>
+                        <option value="shoulders" id="muscleShoulders">Omuz (Shoulders)</option>
+                        <option value="arms" id="muscleArms">Kol (Biceps & Triceps)</option>
+                        <option value="legs" id="muscleLegs">Bacak (Legs)</option>
+                        <option value="core" id="muscleCore">Karın & Core (Abs & Core)</option>
+                        <option value="glutes" id="muscleGlutes">Kalça (Glutes)</option>
+                        <option value="full_body" id="muscleFullBody">Tüm Vücut (Full Body)</option>
+                    </select>
+                </div>
+
+                <button type="button" class="submit-btn" id="submitBtn" onclick="handleFormSubmit(event)">PROGRAM OLUŞTUR</button>
+            </form>
+
+            <div class="success-message" id="successMessage">
+                <div class="success-title" id="successTitle">🎉 Başarılı!</div>
+                <p class="success-text" id="successText">Antrenman programı talebiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.</p>
+            </div>
+
+            <!-- Program Sonuç Sayfası -->
+            <div class="program-result" id="programResult">
+                <div class="program-header">
+                    <h2 id="programResultTitle">💪 Kişisel Antrenman Programınız</h2>
+                    <p class="program-subtitle" id="programResultSubtitle">Sizin için özel hazırlandı</p>
+                </div>
+                
+                <div class="program-content" id="programContent">
+                    <!-- AI tarafından oluşturulacak -->
+                    <div class="loading-animation">
+                        <div class="loading-spinner"></div>
+                        <p id="loadingText">Programınız hazırlanıyor...</p>
+                    </div>
+                </div>
+                
+                <button class="action-btn" onclick="downloadProgram()" id="downloadBtn" style="display: none;">
+                    📄 PDF Olarak İndir
+                </button>
+                
+                <button class="action-btn secondary" onclick="goBack()" id="backToHomeBtn" style="display: none;">
+                    ← Ana Menüye Dön
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'tr';
+        
+        // YouTube video URL oluşturma fonksiyonu
+        function getYouTubeSearchUrl(exerciseName) {
+            // Egzersiz ismini temizle ve YouTube araması için hazırla
+            const cleanName = exerciseName
+                .replace(/\([^)]*\)/g, '') // Parantez içini temizle
+                .replace(/\d+\s*set\s*×\s*\d+/gi, '') // Set/tekrar bilgisini temizle
+                .trim();
+            
+            // YouTube arama query'si oluştur
+            const searchQuery = encodeURIComponent(cleanName + ' nasıl yapılır form teknik');
+            return `https://www.youtube.com/results?search_query=${searchQuery}`;
+        }
+        
+        // Form submit handler - global fonksiyon
+        async function handleFormSubmit(event) {
+            if (event) event.preventDefault();
+            
+            console.log('🚀 Form submit clicked!');
+            
+            const name = document.getElementById('name').value.trim();
+            const goal = document.getElementById('goal').value;
+            const experience = document.getElementById('experience').value;
+            const muscleGroup = document.getElementById('muscleGroup').value;
+            
+            console.log('📝 Form values:', { name, goal, experience, muscleGroup });
+            
+            // ZORUNLU ALAN KONTROLLERI
+            if (!name || name.length < 2) {
+                alert('❌ HATA: Lütfen adınızı giriniz! (En az 2 karakter)');
+                document.getElementById('name').focus();
+                return;
+            }
+            if (!goal || goal === '') {
+                alert('❌ HATA: Lütfen hedefinizi seçiniz!');
+                document.getElementById('goal').focus();
+                return;
+            }
+            if (!experience || experience === '') {
+                alert('❌ HATA: Lütfen deneyim seviyenizi seçiniz!');
+                document.getElementById('experience').focus();
+                return;
+            }
+            if (!muscleGroup || muscleGroup === '') {
+                alert('❌ HATA: Lütfen kas grubunu seçiniz!');
+                document.getElementById('muscleGroup').focus();
+                return;
+            }
+            
+            console.log('✅ Validation passed - generating program...');
+            
+            // Formu gizle
+            document.getElementById('workoutForm').style.display = 'none';
+            document.getElementById('programResult').classList.add('active');
+            
+            // Program oluştur
+            await generateWorkoutProgram(name, goal, experience, muscleGroup);
+        }
+        
+        const translations = {
+            tr: {
+                subtitle: 'Hoş Geldiniz',
+                entryTicket: 'SEÇKİN BİR TOPLULUĞUN GİRİŞ BİLETİ...',
+                mainButtonTitle: 'Antrenman Programı Yap',
+                mainButtonDesc: 'Kişisel antrenman programınızı oluşturun',
+                backBtn: '← Geri',
+                formTitle: 'Antrenman Programı Formu',
+                labelName: 'Adınız Soyadınız',
+                labelGoal: 'Hedefiniz',
+                labelExperience: 'Deneyim Seviyeniz',
+                labelMuscleGroup: 'Çalışmak İstediğiniz Kas Grubu',
+                goalWeightLoss: 'Kilo Vermek',
+                goalMuscleGain: 'Kas Yapmak',
+                goalEndurance: 'Dayanıklılık Artırmak',
+                goalFlexibility: 'Esneklik Kazanmak',
+                goalGeneral: 'Genel Fitness',
+                expBeginner: 'Başlangıç',
+                expIntermediate: 'Orta',
+                expAdvanced: 'İleri',
+                muscleChest: 'Göğüs (Chest)',
+                muscleBack: 'Sırt (Back)',
+                muscleShoulders: 'Omuz (Shoulders)',
+                muscleArms: 'Kol (Biceps & Triceps)',
+                muscleLegs: 'Bacak (Legs)',
+                muscleCore: 'Karın & Core (Abs & Core)',
+                muscleGlutes: 'Kalça (Glutes)',
+                muscleFullBody: 'Tüm Vücut (Full Body)',
+                submitBtn: 'PROGRAM OLUŞTUR',
+                successTitle: '🎉 Başarılı!',
+                successText: 'Antrenman programı talebiniz alındı. En kısa sürede sizinle iletişime geçeceğiz.'
+            },
+            en: {
+                subtitle: 'Welcome',
+                entryTicket: 'ENTRY TICKET TO A SELECT COMMUNITY...',
+                mainButtonTitle: 'Create Workout Program',
+                mainButtonDesc: 'Create your personal workout program',
+                backBtn: '← Back',
+                formTitle: 'Workout Program Form',
+                labelName: 'Your Full Name',
+                labelGoal: 'Your Goal',
+                labelExperience: 'Experience Level',
+                labelMuscleGroup: 'Target Muscle Group',
+                goalWeightLoss: 'Weight Loss',
+                goalMuscleGain: 'Muscle Gain',
+                goalEndurance: 'Increase Endurance',
+                goalFlexibility: 'Gain Flexibility',
+                goalGeneral: 'General Fitness',
+                expBeginner: 'Beginner',
+                expIntermediate: 'Intermediate',
+                expAdvanced: 'Advanced',
+                muscleChest: 'Chest',
+                muscleBack: 'Back',
+                muscleShoulders: 'Shoulders',
+                muscleArms: 'Arms (Biceps & Triceps)',
+                muscleLegs: 'Legs',
+                muscleCore: 'Core & Abs',
+                muscleGlutes: 'Glutes',
+                muscleFullBody: 'Full Body',
+                submitBtn: 'CREATE PROGRAM',
+                successTitle: '🎉 Success!',
+                successText: 'Your workout program request has been received. We will contact you shortly.'
+            },
+            ar: {
+                subtitle: 'مرحباً بك',
+                entryTicket: 'تذكرة دخول إلى مجتمع مختار...',
+                mainButtonTitle: 'إنشاء برنامج تدريب',
+                mainButtonDesc: 'قم بإنشاء برنامج التدريب الشخصي الخاص بك',
+                backBtn: 'رجوع ←',
+                formTitle: 'نموذج برنامج التدريب',
+                labelName: 'اسمك الكامل',
+                labelGoal: 'هدفك',
+                labelExperience: 'مستوى الخبرة',
+                labelMuscleGroup: 'المجموعة العضلية المستهدفة',
+                goalWeightLoss: 'فقدان الوزن',
+                goalMuscleGain: 'بناء العضلات',
+                goalEndurance: 'زيادة القدرة على التحمل',
+                goalFlexibility: 'اكتساب المرونة',
+                goalGeneral: 'لياقة عامة',
+                expBeginner: 'مبتدئ',
+                expIntermediate: 'متوسط',
+                expAdvanced: 'متقدم',
+                muscleChest: 'الصدر',
+                muscleBack: 'الظهر',
+                muscleShoulders: 'الكتفين',
+                muscleArms: 'الذراعين',
+                muscleLegs: 'الساقين',
+                muscleCore: 'البطن والجذع',
+                muscleGlutes: 'الألوية',
+                muscleFullBody: 'الجسم بالكامل',
+                submitBtn: 'إنشاء البرنامج',
+                successTitle: '🎉 نجح!',
+                successText: 'تم استلام طلب برنامج التدريب الخاص بك. سنتواصل معك قريباً.'
+            }
+        };
+        
+        function changeLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Dil butonlarını güncelle
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            // Metinleri güncelle
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('entryTicket').textContent = t.entryTicket;
+            document.getElementById('mainButtonTitle').textContent = t.mainButtonTitle;
+            document.getElementById('mainButtonDesc').textContent = t.mainButtonDesc;
+            document.getElementById('backBtn').textContent = t.backBtn;
+            document.getElementById('formTitle').textContent = t.formTitle;
+            document.getElementById('labelName').innerHTML = t.labelName + ' <span class="required">*</span>';
+            document.getElementById('labelPhone').innerHTML = t.labelPhone + ' <span class="required">*</span>';
+            document.getElementById('labelGoal').innerHTML = t.labelGoal + ' <span class="required">*</span>';
+            document.getElementById('labelExperience').innerHTML = t.labelExperience + ' <span class="required">*</span>';
+            document.getElementById('labelMuscleGroup').innerHTML = t.labelMuscleGroup + ' <span class="required">*</span>';
+            document.getElementById('labelNotes').textContent = t.labelNotes;
+            document.getElementById('goalWeightLoss').textContent = t.goalWeightLoss;
+            document.getElementById('goalMuscleGain').textContent = t.goalMuscleGain;
+            document.getElementById('goalEndurance').textContent = t.goalEndurance;
+            document.getElementById('goalFlexibility').textContent = t.goalFlexibility;
+            document.getElementById('goalGeneral').textContent = t.goalGeneral;
+            document.getElementById('expBeginner').textContent = t.expBeginner;
+            document.getElementById('expIntermediate').textContent = t.expIntermediate;
+            document.getElementById('expAdvanced').textContent = t.expAdvanced;
+            document.getElementById('muscleChest').textContent = t.muscleChest;
+            document.getElementById('muscleBack').textContent = t.muscleBack;
+            document.getElementById('muscleShoulders').textContent = t.muscleShoulders;
+            document.getElementById('muscleArms').textContent = t.muscleArms;
+            document.getElementById('muscleLegs').textContent = t.muscleLegs;
+            document.getElementById('muscleCore').textContent = t.muscleCore;
+            document.getElementById('muscleGlutes').textContent = t.muscleGlutes;
+            document.getElementById('muscleFullBody').textContent = t.muscleFullBody;
+            document.getElementById('submitBtn').textContent = t.submitBtn;
+            document.getElementById('successTitle').textContent = t.successTitle;
+            document.getElementById('successText').textContent = t.successText;
+            
+            // RTL düzenlemesi
+            if (lang === 'ar') {
+                document.body.style.direction = 'rtl';
+                document.querySelectorAll('.lang-selector').forEach(sel => {
+                    sel.style.right = 'auto';
+                    sel.style.left = '0';
+                });
+                document.querySelector('.back-btn').style.left = 'auto';
+                document.querySelector('.back-btn').style.right = '20px';
+            } else {
+                document.body.style.direction = 'ltr';
+                document.querySelectorAll('.lang-selector').forEach(sel => {
+                    sel.style.right = '0';
+                    sel.style.left = 'auto';
+                });
+                document.querySelector('.back-btn').style.left = '20px';
+                document.querySelector('.back-btn').style.right = 'auto';
+            }
+        }
+        
+        function openWorkoutForm() {
+            document.getElementById('homePage').classList.remove('active');
+            document.getElementById('workoutPage').classList.add('active');
+        }
+        
+        function goBack() {
+            document.getElementById('workoutPage').classList.remove('active');
+            document.getElementById('homePage').classList.add('active');
+            document.getElementById('successMessage').classList.remove('active');
+            document.getElementById('programResult').classList.remove('active');
+            document.getElementById('workoutForm').style.display = 'block';
+        }
+        
+        // AI ile antrenman programı oluşturma
+        async function generateWorkoutProgram(name, goal, experience, muscleGroup) {
+            console.log('🏋️ Generating workout program...');
+            
+            const goalMap = {
+                'weight_loss': 'Kilo Vermek',
+                'muscle_gain': 'Kas Yapmak',
+                'endurance': 'Dayanıklılık Artırmak',
+                'flexibility': 'Esneklik Kazanmak',
+                'general': 'Genel Fitness'
+            };
+            
+            const experienceMap = {
+                'beginner': 'Başlangıç',
+                'intermediate': 'Orta',
+                'advanced': 'İleri'
+            };
+            
+            const muscleMap = {
+                'chest': 'Göğüs',
+                'back': 'Sırt',
+                'shoulders': 'Omuz',
+                'arms': 'Kol',
+                'legs': 'Bacak',
+                'core': 'Karın & Core',
+                'glutes': 'Kalça',
+                'full_body': 'Tüm Vücut'
+            };
+            
+            const goalTR = goalMap[goal];
+            const experienceTR = experienceMap[experience];
+            const muscleTR = muscleMap[muscleGroup];
+            
+            console.log('📊 Mappings:', { goalTR, experienceTR, muscleTR });
+            
+            // HIZLI ÇALIŞMA: Direkt fallback kullan (AI çağrısı kapalı)
+            console.log('⚡ Using fast fallback program...');
+            displayCustomProgram(name, goalTR, experienceTR, muscleTR, goal, experience, muscleGroup);
+            return;
+            
+            /* AI ÇAĞRISI - Şimdilik kapalı, hızlı çalışma için fallback kullanılıyor
+            
+            İleride AI'yı açmak için buraya prompt kodu gelecek.
+            
+            SABİT FORMAT:
+            - ISINMA: Tam 2 hareket (1. hafif kardiyo, 2. dinamik hareket)
+            - ANA ANTRENMAN: Tam 5 hareket (compound + isolation karışık)
+            - SOĞUMA: Tam 1 hareket (hafif kardiyo - yürüyüş/bisiklet/rowing)
+            
+            ÖRNEK PROMPT:
+            "FITX spor salonu için ${name} isimli kişiye özel antrenman programı oluştur.
+            
+            Kişi Bilgileri:
+            - Hedef: ${goalTR}
+            - Deneyim: ${experienceTR}
+            - Kas Grubu: ${muscleTR}
+            
+            SABİT FORMAT (DEĞİŞTİRME):
+            
+            ISINMA (1 hareket):
+            1. Hafif Kardiyo (Treadmill/Bike/Rowing/Elliptical) - 5-7 dakika • Vücut ısınması
+            
+            ANA ANTRENMAN (5 hareket):
+            1. Compound Hareket 1 (Ağır) - 4 set × 6-8 tekrar
+            2. Compound Hareket 2 - 4 set × 8-10 tekrar  
+            3. Isolation/Makine 1 - 3 set × 10-12 tekrar
+            4. Isolation/Makine 2 - 3 set × 12-15 tekrar
+            5. Finishing Hareket - 3 set × 15-20 tekrar
+            
+            SOĞUMA (1 hareket):
+            1. Hafif Kardiyo (Yürüyüş/Bike) - 5 dakika • Toparlanma
+            
+            HTML format kullan, görseller ekleme."
+            
+            */
+        }
+        function displayProgram(programHTML, name) {
+            const contentDiv = document.getElementById('programContent');
+            contentDiv.innerHTML = `
+                <div class="program-info">
+                    <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 20px;">
+                        <strong style="color: #FFD700;">${name}</strong> için özel hazırlanmış antrenman programı
+                    </p>
+                </div>
+                ${programHTML}
+            `;
+            
+            // Butonları göster
+            document.getElementById('downloadBtn').style.display = 'block';
+            document.getElementById('backToHomeBtn').style.display = 'block';
+        }
+        
+        function displayCustomProgram(name, goal, experience, muscle, goalCode, expCode, muscleCode) {
+            const contentDiv = document.getElementById('programContent');
+            
+            // Egzersiz görselleri (Doğru ve profesyonel)
+            
+            // Kas grubuna göre özel egzersizler
+            const exercises = {
+                'chest': {
+                    warmup: [
+                        { name: 'Hafif Kardiyo (Treadmill/Bike)', detail: '5-7 dakika • Düşük tempo • Vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Barbell Bench Press', detail: '4 set × 8 tekrar • 120 saniye • Scapula retract • Göğse dokundurun' },
+                        { name: 'Incline Dumbbell Press', detail: '3 set × 10 tekrar • 90 saniye • 30° açı • Üst göğüs odak' },
+                        { name: 'Cable Crossover', detail: '3 set × 12 tekrar • 60 saniye • Yüksek-orta-alçak açı varyasyonu' },
+                        { name: 'Dips (Göğüs Odaklı)', detail: '3 set × 8-10 tekrar • 75 saniye • Öne eğilin' },
+                        { name: 'Pec Deck Machine', detail: '3 set × 15 tekrar • 60 saniye • Tam sıkıştırma' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Treadmill Walking)', detail: '5 dakika • Yavaş tempo • Kalp atışını düşürme' }
+                    ]
+                },
+                'back': {
+                    warmup: [
+                        { name: 'Rowing Machine', detail: '5-7 dakika • Hafif direnç • Sırt ve vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Barbell Deadlift', detail: '4 set × 6 tekrar • 150 saniye • Sırt düz • Belt kullanımı' },
+                        { name: 'Pull-ups / Lat Pulldown', detail: '4 set × 8 tekrar • 120 saniye • Geniş tutuş • Tam aralık' },
+                        { name: 'Barbell Bent Row', detail: '3 set × 10 tekrar • 90 saniye • 45° eğim • Dirsekler geriye' },
+                        { name: 'Seated Cable Row', detail: '3 set × 12 tekrar • 75 saniye • Göğüs açık • Sıkıştırma' },
+                        { name: 'Face Pulls', detail: '3 set × 15 tekrar • 60 saniye • Rope attachment • Arka deltoid' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Walking)', detail: '5 dakika • Yavaş tempo • Toparlanma' }
+                    ]
+                },
+                'shoulders': {
+                    warmup: [
+                        { name: 'Bisiklet veya Elliptical', detail: '5-7 dakika • Hafif tempo • Üst vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Overhead Barbell Press', detail: '4 set × 8 tekrar • 120 saniye • Strict form • Core sıkı' },
+                        { name: 'Dumbbell Lateral Raise', detail: '4 set × 12 tekrar • 75 saniye • Yan deltoid • Kontrollü' },
+                        { name: 'Arnold Press', detail: '3 set × 10 tekrar • 75 saniye • Rotasyon ile • Tam aralık' },
+                        { name: 'Reverse Pec Deck', detail: '3 set × 15 tekrar • 60 saniye • Arka deltoid izolasyon' },
+                        { name: 'Face Pulls', detail: '3 set × 20 tekrar • 60 saniye • Rope • External rotation' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5 dakika • Düşük tempo' }
+                    ]
+                },
+                'arms': {
+                    warmup: [
+                        { name: 'Hafif Kardiyo (Bisiklet)', detail: '5-7 dakika • Düşük direnç • Vücut ısınması ve kan akışı' }
+                    ],
+                    main: [
+                        { name: 'Barbell Curl', detail: '4 set × 10 tekrar • 90 saniye • Strict form • No swing' },
+                        { name: 'Close Grip Bench Press', detail: '4 set × 10 tekrar • 90 saniye • Triceps odak' },
+                        { name: 'Hammer Curl', detail: '3 set × 12 tekrar • 75 saniye • Brachialis' },
+                        { name: 'Overhead Tricep Extension', detail: '3 set × 12 tekrar • 75 saniye • Rope • Tam germe' },
+                        { name: 'Cable Curl', detail: '3 set × 15 tekrar • 60 saniye • Constant tension' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5 dakika • Toparlanma' }
+                    ]
+                },
+                'legs': {
+                    warmup: [
+                        { name: 'Bisiklet veya Yürüyüş', detail: '5-7 dakika • Hafif tempo • Bacak ve vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Barbell Back Squat', detail: '4 set × 8 tekrar • 150 saniye • Derin squat • Belt kullanımı' },
+                        { name: 'Romanian Deadlift', detail: '3 set × 10 tekrar • 120 saniye • Hamstring odak • Hip hinge' },
+                        { name: 'Leg Press', detail: '3 set × 12 tekrar • 90 saniye • Tam aralık • Yüksek ayak pozisyonu' },
+                        { name: 'Walking Lunges', detail: '3 set × 10 adım her bacak • 75 saniye • Denge ve kontrol' },
+                        { name: 'Calf Raises', detail: '4 set × 20 tekrar • 60 saniye • Tam kasılma ve germe' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5 dakika • Yavaş tempo • Toparlanma' }
+                    ]
+                },
+                'core': {
+                    warmup: [
+                        { name: 'Hafif Kardiyo (Yürüyüş veya Bisiklet)', detail: '5-7 dakika • Vücut ısınması ve hazırlık' }
+                    ],
+                    main: [
+                        { name: 'Plank', detail: '4 set × 60 saniye • 75 saniye dinlenme • Core stabilizasyon' },
+                        { name: 'Russian Twists', detail: '4 set × 20 tekrar • 60 saniye • Medicine ball • Obliques' },
+                        { name: 'Hanging Leg Raises', detail: '3 set × 12 tekrar • 75 saniye • Pull-up bar • Alt karın' },
+                        { name: 'Cable Woodchop', detail: '3 set × 15 tekrar her taraf • 60 saniye • Rotasyon' },
+                        { name: 'Ab Wheel Rollout', detail: '3 set × 10 tekrar • 75 saniye • İleri seviye' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5 dakika • Rahatlatıcı tempo' }
+                    ]
+                },
+                'glutes': {
+                    warmup: [
+                        { name: 'Bisiklet veya Stair Climber', detail: '5-7 dakika • Hafif tempo • Kalça ve vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Barbell Hip Thrust', detail: '4 set × 10 tekrar • 120 saniye • Ağır yük • En etkili' },
+                        { name: 'Bulgarian Split Squat', detail: '3 set × 10 tekrar her bacak • 90 saniye • Dumbbell • Elevated' },
+                        { name: 'Cable Pull-Through', detail: '3 set × 15 tekrar • 75 saniye • Hip hinge • Glute-ham' },
+                        { name: 'Walking Lunges', detail: '3 set × 12 adım her bacak • 75 saniye • Weighted' },
+                        { name: 'Sumo Squat', detail: '3 set × 12 tekrar • 75 saniye • Geniş stance • İç bacak + glute' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5 dakika • Rahatlatıcı' }
+                    ]
+                },
+                'full_body': {
+                    warmup: [
+                        { name: 'Rowing Machine veya Bisiklet', detail: '5-7 dakika • Orta tempo • Tüm vücut ısınması' }
+                    ],
+                    main: [
+                        { name: 'Barbell Deadlift', detail: '4 set × 6 tekrar • 150 saniye • Posterior chain • Belt' },
+                        { name: 'Barbell Bench Press', detail: '4 set × 8 tekrar • 120 saniye • Upper body push' },
+                        { name: 'Pull-ups', detail: '3 set × 8 tekrar • 120 saniye • Upper body pull' },
+                        { name: 'Front Squat', detail: '3 set × 10 tekrar • 120 saniye • Quad dominant' },
+                        { name: 'Overhead Press', detail: '3 set × 10 tekrar • 90 saniye • Shoulder development' }
+                    ],
+                    cooldown: [
+                        { name: 'Hafif Kardiyo (Yürüyüş)', detail: '5-7 dakika • Yavaş tempo • Toparlanma' }
+                    ]
+                }
+            };
+            
+            // Deneyime göre set/tekrar ayarlamaları
+            const adjustments = {
+                'beginner': { setMultiplier: 0.75, repMultiplier: 0.8 },
+                'intermediate': { setMultiplier: 1, repMultiplier: 1 },
+                'advanced': { setMultiplier: 1.25, repMultiplier: 1.2 }
+            };
+            
+            const selectedExercises = exercises[muscleCode];
+            
+            let programHTML = `
+                <div class="program-info">
+                    <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin-bottom: 20px;">
+                        <strong style="color: #FFD700;">${name}</strong> için özel hazırlanmış <strong style="color: #FFD700;">${muscle}</strong> antrenman programı
+                    </p>
+                </div>
+                
+                <div class="program-section">
+                    <h3>🔥 Isınma (2 Hareket - 5 Dakika)</h3>
+                    <ul class="exercise-list">`;
+            
+            selectedExercises.warmup.forEach((ex, idx) => {
+                const videoUrl = getYouTubeSearchUrl(ex.name);
+                programHTML += `
+                        <li class="exercise-item">
+                            <div class="exercise-content">
+                                <div class="exercise-name">${ex.name}</div>
+                                <div class="exercise-details">${ex.detail}</div>
+                            </div>
+                            <a href="${videoUrl}" target="_blank" class="video-btn">
+                                📹 Video
+                            </a>
+                        </li>`;
+            });
+            
+            programHTML += `
+                    </ul>
+                </div>
+                
+                <div class="program-section">
+                    <h3>💪 Ana Antrenman - ${muscle} (5 Hareket)</h3>
+                    <ul class="exercise-list">`;
+            
+            selectedExercises.main.forEach((ex, idx) => {
+                const videoUrl = getYouTubeSearchUrl(ex.name);
+                programHTML += `
+                        <li class="exercise-item">
+                            <div class="exercise-content">
+                                <div class="exercise-name">${ex.name}</div>
+                                <div class="exercise-details">${ex.detail}</div>
+                            </div>
+                            <a href="${videoUrl}" target="_blank" class="video-btn">
+                                📹 Video
+                            </a>
+                        </li>`;
+            });
+            
+            programHTML += `
+                    </ul>
+                </div>
+                
+                <div class="program-section">
+                    <h3>🧘 Soğuma (1 Hareket - 5 Dakika Kardiyo)</h3>
+                    <ul class="exercise-list">`;
+            
+            selectedExercises.cooldown.forEach(ex => {
+                const videoUrl = getYouTubeSearchUrl(ex.name);
+                programHTML += `
+                        <li class="exercise-item">
+                            <div class="exercise-content">
+                                <div class="exercise-name">${ex.name}</div>
+                                <div class="exercise-details">${ex.detail}</div>
+                            </div>
+                            <a href="${videoUrl}" target="_blank" class="video-btn">
+                                📹 Video
+                            </a>
+                        </li>`;
+            });
+            
+            programHTML += `
+                    </ul>
+                </div>
+            `;
+            
+            contentDiv.innerHTML = programHTML;
+            
+            // Butonları göster
+            document.getElementById('downloadBtn').style.display = 'block';
+            document.getElementById('backToHomeBtn').style.display = 'block';
+        }
+        
+        function downloadProgram() {
+            const programContent = document.getElementById('programContent');
+            const userName = programContent.querySelector('.program-info strong') ? 
+                           programContent.querySelector('.program-info strong').textContent : 'Program';
+            
+            // HTML2Canvas ve jsPDF ile PDF oluştur
+            const element = document.createElement('div');
+            element.style.padding = '40px';
+            element.style.backgroundColor = '#1a1a1a';
+            element.style.color = '#fff';
+            element.style.fontFamily = 'Arial, sans-serif';
+            element.style.width = '800px';
+            
+            element.innerHTML = `
+                <div style="text-align: center; margin-bottom: 40px;">
+                    <h1 style="color: #FFD700; font-size: 48px; margin: 0;">
+                        <span style="color: #fff;">FIT</span><span style="color: #FF8C00;">X</span>
+                    </h1>
+                    <h2 style="color: #FFD700; font-size: 24px; margin-top: 10px;">Kişisel Antrenman Programı</h2>
+                    <p style="color: rgba(255,255,255,0.7); margin-top: 5px;">www.fitx.com.tr</p>
+                </div>
+                ${programContent.innerHTML}
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid rgba(218,165,32,0.3); text-align: center; color: rgba(255,255,255,0.5); font-size: 12px;">
+                    <p>© 2026 FITX Spor Salonu - Profesyonel Antrenman Programı</p>
+                    <p>Bu program sizin için özel hazırlanmıştır.</p>
+                </div>
+            `;
+            
+            document.body.appendChild(element);
+            
+            // html2canvas ile görüntü oluştur
+            html2canvas(element, {
+                backgroundColor: '#1a1a1a',
+                scale: 2,
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                // jsPDF ile PDF oluştur
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+                
+                const imgWidth = 210; // A4 width in mm
+                const pageHeight = 297; // A4 height in mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                
+                // Birden fazla sayfa gerekiyorsa
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                
+                // PDF'i indir
+                pdf.save(`FITX-Antrenman-Programi-${userName}.pdf`);
+                
+                // Geçici elementi kaldır
+                document.body.removeChild(element);
+            }).catch(error => {
+                console.error('PDF oluşturma hatası:', error);
+                document.body.removeChild(element);
+                // Fallback: HTML olarak indir
+                downloadAsHTML();
+            });
+        }
+        
+        function downloadAsHTML() {
+            const programContent = document.getElementById('programContent').innerHTML;
+            const blob = new Blob([`
+                <!DOCTYPE html>
+                <html lang="tr">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>FITX Antrenman Programı</title>
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            padding: 40px; 
+                            background: #1a1a1a; 
+                            color: #fff; 
+                            max-width: 800px;
+                            margin: 0 auto;
+                        }
+                        h1 { color: #FFD700; text-align: center; }
+                        h3 { color: #FFD700; margin-top: 30px; }
+                        .exercise-item { 
+                            background: rgba(255, 215, 0, 0.1); 
+                            padding: 15px; 
+                            margin: 10px 0; 
+                            border-left: 3px solid #FFD700;
+                            padding: 15px;
+                            margin: 10px 0;
+                        }
+                        .exercise-name {
+                            font-weight: 700;
+                            color: #fff;
+                            margin-bottom: 5px;
+                        }
+                        .exercise-details {
+                            color: rgba(255,255,255,0.7);
+                            font-size: 14px;
+                        }
+                        @media print {
+                            body { background: white; color: black; }
+                            h3 { color: #DAA520; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div style="text-align: center; margin-bottom: 40px;">
+                        <h1><span style="color: #fff;">FIT</span><span style="color: #FF8C00;">X</span></h1>
+                        <h2 style="color: #FFD700;">Kişisel Antrenman Programı</h2>
+                    </div>
+                    ${programContent}
+                    <div style="margin-top: 40px; text-align: center; color: rgba(255,255,255,0.5); font-size: 12px;">
+                        <p>© 2026 FITX Spor Salonu</p>
+                    </div>
+                </body>
+                </html>
+            `], { type: 'text/html' });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'FITX-Antrenman-Programi.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
